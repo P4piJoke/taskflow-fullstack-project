@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: taskflow-api
+
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/taskflow
+
+  # ─────────────────────────────────────────────────────────────
+  # MOCK MODE (default) — JWT issued by this app, HS256
+  # To switch to real Keycloak: uncomment below + remove
+  # JwtDecoder bean from SecurityConfig.java
+  # ─────────────────────────────────────────────────────────────
+  # security:
+  #   oauth2:
+  #     resourceserver:
+  #       jwt:
+  #         issuer-uri: http://localhost:8180/realms/taskflow
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Placeholder — overridden by the JwtDecoder bean in SecurityConfig
+          # when running in mock mode
+          issuer-uri: http://localhost:8080/mock-issuer
+
+app:
+  # Mock JWT secret — 256-bit minimum for HS256
+  # In production: store in Vault / AWS Secrets Manager, never in source
+  jwt:
+    secret: "olFpC4RUiEsZ7lJVROCkLRuKDTshnXuIpm2X0BRq4BW"
+    access-token-expiry-ms: 900000      # 15 minutes
+    refresh-token-expiry-ms: 86400000   # 24 hours
+  cors:
+    allowed-origins: "http://localhost:5173"
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    com.taskflow: DEBUG
